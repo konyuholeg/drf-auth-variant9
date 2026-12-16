@@ -1,10 +1,18 @@
 from rest_framework import filters, permissions, status, viewsets
+from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Author, Book
 from .permissions import IsEduUserOrReadOnly
 from .serializers import AuthorSerializer, BookSerializer
+from .throttling import LoginRateThrottle
+
+
+class LoginView(ObtainAuthToken):
+    """Стандартний ObtainAuthToken має порожні throttle_classes, тому додаємо свій ліміт."""
+
+    throttle_classes = [LoginRateThrottle]
 
 
 class LogoutView(APIView):
