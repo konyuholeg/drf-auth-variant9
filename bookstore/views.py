@@ -1,7 +1,19 @@
-from rest_framework import filters, permissions, viewsets
+from rest_framework import filters, permissions, status, viewsets
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Author, Book
 from .serializers import AuthorSerializer, BookSerializer
+
+
+class LogoutView(APIView):
+    """Вихід: видаляє токен, яким підписано запит, і той перестає діяти."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        request.auth.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class AuthorViewSet(viewsets.ReadOnlyModelViewSet):
