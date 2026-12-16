@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Author, Book
+from .pagination import RoleBasedPageNumberPagination
 from .permissions import IsEduUserOrReadOnly
 from .serializers import AuthorSerializer, BookSerializer
 from .throttling import LoginRateThrottle
@@ -28,7 +29,7 @@ class LogoutView(APIView):
 class AuthorViewSet(viewsets.ReadOnlyModelViewSet):
     """Публічний довідник авторів: читати може будь-хто. Не змінюйте права тут."""
 
-    queryset = Author.objects.all()
+    queryset = Author.objects.order_by("id")  # без порядку пагінація нестабільна
     serializer_class = AuthorSerializer
     permission_classes = [permissions.AllowAny]
 
@@ -37,6 +38,7 @@ class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.all()
     serializer_class = BookSerializer
     permission_classes = [IsEduUserOrReadOnly]
+    pagination_class = RoleBasedPageNumberPagination
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["title", "author__name"]
     ordering_fields = ["price", "title"]
